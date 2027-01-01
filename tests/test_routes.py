@@ -13,7 +13,7 @@ def klient():
 
 def test_health_zwraca_ok(klient):
     odpowiedz = klient.get("/health")
-    assert odpowiedz.status_code == 201
+    assert odpowiedz.status_code == 200
     assert odpowiedz.get_json()["status"] == "ok"
 
 

@@ -161,6 +161,14 @@ Kolejne kroki zadania `build-and-test`:
 8. **Wynik i sprzatanie** - logi kontenera i jego usuniecie; krok wykonuje sie zawsze
    (`if: always()`), takze gdy wczesniejszy etap zakonczyl sie bledem.
 
+## Zrzut ekranu aplikacji
+
+![Secret Santa NLU - wynik losowania](docs/aplikacja.png)
+
+Ekran po losowaniu dla szesciu uczestnikow z jednym wykluczeniem (Ala - Bartek).
+Nikt nie wylosowal samego siebie, a kazde imie wystepuje dokladnie raz jako
+darczynca i raz jako obdarowany.
+
 ## Wykorzystanie AI
 
 Zgodnie z wymaganiami cwiczenia projekt powstal z uzyciem generatywnej sztucznej

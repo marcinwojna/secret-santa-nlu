@@ -61,10 +61,8 @@ def losuj(uczestnicy, wykluczenia=None, rng=None, proby=200):
 
     for _ in range(proby):
         przetasowani = sattolo(osoby, rng)
-        pary = {
-            przetasowani[i]: przetasowani[(i + 1) % len(przetasowani)]
-            for i in range(len(przetasowani))
-        }
+        # Sattolo już wyznacza cykl jako odwzorowanie pozycji.
+        pary = dict(zip(osoby, przetasowani))
         if not any((d, o) in zakazane for d, o in pary.items()):
             return pary
     raise BladLosowania(

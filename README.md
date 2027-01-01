@@ -2,179 +2,112 @@
 
 ![CI](https://github.com/marcinwojna/secret-santa-nlu/actions/workflows/ci.yml/badge.svg)
 
-Aplikacja webowa do losowania par w zabawie Secret Santa, przygotowana jako projekt
-zaliczeniowy z przedmiotu **Wirtualizacja i konteneryzacja IT** w WSB-NLU.
+Projekt demonstracyjny na zajęcia z wirtualizacji i konteneryzacji IT w WSB-NLU. Aplikacja losuje, kto komu wręczy prezent. Celem ćwiczenia jest przejście od kodu i testów do automatycznego budowania i sprawdzania kontenera.
 
-- **Konto studenta na GitHubie:** `marcinwojna`
-- **Wersja:** v1.0.0
+**Konto GitHub studenta** — `marcinwojna` · **Wersja aplikacji** — 1.0.0
 
-## Cel projektu
+## Jak korzystać z aplikacji
 
-Przejscie pelnego, uproszczonego cyklu zycia aplikacji: od kodu zrodlowego,
-przez wersjonowanie w Git i testy automatyczne, po konteneryzacje i automatyczne
-budowanie obrazu w procesie CI.
+1. Wpisz od 3 do 50 fikcyjnych imion, każde w osobnym wierszu. Limit wynosi 30 znaków na imię. Program pomija puste wiersze, usuwa skrajne spacje i odrzuca duplikaty bez względu na wielkość liter.
+2. Opcjonalnie wpisz wykluczenia, po jednej parze w wierszu, np. `Ala, Bartek`. Zachowaj pisownię imion z listy. Wykluczenie obowiązuje w obu kierunkach.
+3. Kliknij **Losuj pary**. Każdy uczestnik raz wręcza i raz otrzymuje prezent. Organizator widzi wszystkie pary. Aplikacja nie przechowuje wyników w bazie. Ponowienie żądania POST może dać inny wynik.
+4. Przy błędnych danych formularz zachowuje wpisy i wyświetla komunikat. Serwer zwraca HTTP 400. Stan usługi i wersję aplikacji można odczytać pod adresem `/health`.
 
-## Charakter projektu
+### Jak działa losowanie
 
-Projekt ma charakter **demonstracyjny i edukacyjny**. Nie jest przeznaczony do
-zastosowan produkcyjnych. Wszystkie dane uczestnikow wprowadzane w aplikacji sa
-fikcyjne, a aplikacja nie zapisuje ich nigdzie trwale - losowanie odbywa sie
-w pamieci i znika po odswiezeniu strony. Aplikacja nie korzysta z zewnetrznych
-kluczy API ani z platnych uslug.
+Algorytm Sattolo wyznacza jeden cykl obejmujący wszystkich uczestników. Imię z pierwotnej listy jest darczyńcą, a imię z tej samej pozycji po przetasowaniu jest odbiorcą. Dla A, B i C możliwe są oba cykle, A → B → C → A oraz A → C → B → A. Nikt nie losuje siebie.
 
-## Funkcjonalnosci
+Jeżeli cykl narusza wykluczenie, program ponawia próbę. Po 200 nieudanych próbach zgłasza błąd. Osiągnięcie limitu nie dowodzi, że rozwiązanie nie istnieje. Możesz powtórzyć losowanie lub zmienić ograniczenia.
 
-1. **Losowanie par Secret Santa** - kazdy uczestnik obdarowuje dokladnie jedna
-   osobe i sam jest obdarowany raz, przy czym nikt nie moze wylosowac samego siebie.
-2. **Wykluczenia par** - mozliwosc wskazania osob, ktore nie moga sie wylosowac
-   (np. malzenstwa), wraz z wykryciem sytuacji, w ktorej zadne losowanie nie spelnia
-   wszystkich ograniczen.
-3. **Walidacja danych wejsciowych** - minimum trzech uczestnikow, unikatowe imiona,
-   limit dlugosci imienia, kontrola formatu wykluczen, czytelne komunikaty bledow
-   i odpowiedzi HTTP 400.
-4. **Endpoint `/health`** - zwraca status aplikacji w formacie JSON; wykorzystywany
-   przez `HEALTHCHECK` w obrazie Docker oraz przez workflow CI.
+## Technologie i wymagania
 
-### Jak dziala losowanie
-
-Uklad par to **nieporzadek** (ang. *derangement*) - permutacja bez punktu stalego.
-Zamiast losowac w kolko i odrzucac zle wyniki, aplikacja uzywa **algorytmu Sattolo**,
-ktory generuje losowy cykl obejmujacy wszystkich uczestnikow. Taki cykl z definicji
-nie ma punktu stalego, wiec warunek "nikt nie losuje siebie" jest spelniony zawsze,
-a nie tylko statystycznie. Wykluczenia obsluguje ponawianie losowania z limitem prob.
-
-## Wykorzystane technologie
-
-| Technologia | Zastosowanie |
-|---|---|
-| Python 3.13 | jezyk aplikacji |
-| Flask 3.1.3 | serwer i routing |
-| Jinja2 | szablony HTML |
-| pytest 9.2 | testy automatyczne |
-| Docker | konteneryzacja |
-| GitHub Actions | proces CI |
-
-## Wymagania systemowe
-
-- Python 3.11 lub nowszy (lokalnie) albo Docker 20.10+ (w kontenerze)
-- Okolo 200 MB miejsca na obraz kontenera
-- System Linux, macOS lub Windows
+Do uruchomienia lokalnego potrzebujesz Pythona 3.11 lub nowszego, pip i venv. W CI używany jest Python 3.13. Aplikacja korzysta z Flask 3.1.3 i szablonów Jinja2, a testy z pytest 9.2.0. Wariant kontenerowy wymaga Dockera z obsługą kontenerów Linux. Projekt nie wymaga zewnętrznych kluczy API ani płatnych usług.
 
 ## Struktura projektu
 
-```
-secret-santa-nlu/
-├── app/
-│   ├── __init__.py          # numer wersji aplikacji
-│   ├── draw.py              # logika losowania i walidacja
-│   └── routes.py            # trasy Flask i obsluga formularza
-├── templates/
-│   ├── base.html            # szablon bazowy, naglowek i stopka
-│   └── index.html           # formularz i tabela wynikow
-├── static/
-│   └── style.css            # arkusz stylow
-├── tests/
-│   ├── test_draw.py         # testy logiki losowania
-│   └── test_routes.py       # testy warstwy webowej
-├── .github/workflows/ci.yml # workflow GitHub Actions
-├── Dockerfile               # definicja obrazu kontenera
-├── .dockerignore            # pliki pomijane przy budowaniu obrazu
-├── .gitignore               # pliki pomijane przez Git
-├── main.py                  # punkt wejscia aplikacji
-├── requirements.txt         # zaleznosci aplikacji
-└── test_requirements.txt    # zaleznosci testow
-```
+| Ścieżka | Zawartość |
+|---|---|
+| `app/__init__.py`, `app/draw.py`, `app/routes.py` | Wersja, losowanie i obsługa żądań HTTP |
+| `templates/`, `static/` | Szablony HTML i arkusz stylów |
+| `main.py` | Uruchomienie serwera |
+| `tests/` | Testy losowania, cykli i formularza |
+| `requirements.txt`, `test_requirements.txt` | Zależności aplikacji i testów |
+| `Dockerfile`, `.dockerignore` | Budowanie obrazu i ograniczenie kontekstu |
+| `.github/workflows/ci.yml` | Automatyzacja w GitHub Actions |
+| `.gitignore`, `docs/aplikacja.png` | Reguły Git i zrzut ekranu |
 
 ## Uruchomienie lokalne
 
+W katalogu projektu utwórz i aktywuj środowisko. W Bash wykonaj
+
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -r test_requirements.txt
-PYTHONPATH=. python main.py
+source .venv/bin/activate
 ```
 
-Aplikacja odpowiada pod adresem <http://127.0.0.1:5000>.
+W Windows PowerShell wykonaj
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Następnie w aktywnym środowisku zainstaluj zależności i uruchom aplikację.
+
+```bash
+python -m pip install -r requirements.txt -r test_requirements.txt
+python main.py
+```
+
+Otwórz <http://127.0.0.1:5000>. Aby zatrzymać serwer, naciśnij Ctrl+C.
 
 ## Testy automatyczne
 
-```bash
-PYTHONPATH=. pytest -v
-```
+W aktywnym środowisku wykonaj `python -m pytest -v`. Zestaw obejmuje **18 przypadków testowych**.
 
-Zestaw liczy **12 testow** w dwoch plikach:
+- `tests/test_draw.py` — 7 przypadków sprawdza poprawność par, wykluczenia i walidację imion.
+- `tests/test_routes.py` — 5 przypadków sprawdza formularz, identyfikator studenta, odpowiedzi HTTP i stan usługi.
+- `tests/test_cycles.py` — 6 przypadków sprawdza wszystkie możliwe wybory indeksów dla grup od 3 do 6 osób, ponowienie losowania oraz limit 200 prób. Bez wykluczeń liczby różnych cykli powinny wynieść kolejno 2, 6, 24 i 120.
 
-- `tests/test_draw.py` - sprawdza, ze przy stu roznych ziarnach generatora nikt nie
-  losuje samego siebie, ze kazdy wystepuje dokladnie raz po obu stronach, ze zbyt mala
-  liczba uczestnikow i powtorzone imiona sa odrzucane, ze puste wiersze sa pomijane,
-  ze wykluczenia sa respektowane i ze niemozliwy uklad wykluczen konczy sie bledem.
-- `tests/test_routes.py` - sprawdza endpoint `/health`, obecnosc identyfikatora konta
-  studenta na stronie, poprawne losowanie przez formularz oraz kody 400 dla zbyt malej
-  liczby uczestnikow i dla zlego formatu wykluczen.
-
-## Budowanie obrazu Docker
+## Budowanie obrazu i uruchamianie kontenera
 
 ```bash
 docker build -t secret-santa-nlu:v1 .
-```
-
-Obraz opiera sie na `python:3.13-slim`, instaluje zaleznosci w osobnej warstwie
-(dzieki czemu zmiana kodu nie wymusza ponownej instalacji), kopiuje wylacznie pliki
-potrzebne w czasie dzialania i uruchamia proces jako uzytkownik nieuprzywilejowany
-`santa` (UID 10001). Zawiera rowniez instrukcje `HEALTHCHECK` odpytujaca `/health`.
-
-## Uruchamianie i zatrzymywanie kontenera
-
-```bash
-# uruchomienie w tle, port tylko na petli zwrotnej
 docker run -d --name secret-santa-nlu -p 127.0.0.1:8080:5000 secret-santa-nlu:v1
-
-# podglad
 docker ps
 docker logs secret-santa-nlu
 docker stats --no-stream secret-santa-nlu
+docker inspect secret-santa-nlu
+```
 
-# zatrzymanie i usuniecie
+Otwórz <http://127.0.0.1:8080> i sprawdź <http://127.0.0.1:8080/health>. Obraz używa `python:3.13-slim`. Proces działa jako użytkownik `santa` z UID 10001. Instrukcja `HEALTHCHECK` sprawdza odpowiedź usługi.
+
+### Zatrzymanie i usunięcie kontenera
+
+```bash
 docker stop secret-santa-nlu
 docker rm secret-santa-nlu
 ```
 
-Aplikacja w kontenerze odpowiada pod adresem <http://localhost:8080>.
-
 ## GitHub Actions
 
-Workflow `.github/workflows/ci.yml` uruchamia sie po kazdym `push` do galezi `main`
-oraz przy kazdym pull requescie do `main`. Ma nadane minimalne uprawnienia
-(`contents: read`) i nie publikuje obrazu w zadnym rejestrze zewnetrznym.
+Po wysłaniu zmian do `main` oraz dla pull requestów kierowanych do `main` GitHub uruchamia zadanie `build-and-test` na `ubuntu-latest`. Workflow ma uprawnienie `contents: read`.
 
-Kolejne kroki zadania `build-and-test`:
+1. `actions/checkout@v5` pobiera kod.
+2. `actions/setup-python@v6` przygotowuje Python 3.13.
+3. pip instaluje zależności z obu plików wymagań.
+4. pytest uruchamia testy. Błąd powoduje pominięcie budowania obrazu, startu kontenera i kontroli HTTP.
+5. Docker buduje obraz `secret-santa-nlu:ci` bez publikacji w rejestrze.
+6. Kontener `santa-ci` udostępnia port 8080. Skrypt wykonuje do 15 prób połączenia z `/health`.
+7. curl pobiera odpowiedź JSON oraz stronę główną. grep wyszukuje identyfikator `marcinwojna`.
+8. Krok z warunkiem `always()` wypisuje logi, próbuje usunąć kontener i wyświetla wynik zadania.
 
-1. **Pobranie kodu zrodlowego** - `actions/checkout@v4`.
-2. **Przygotowanie Pythona** - `actions/setup-python@v5` w wersji 3.13.
-3. **Instalacja zaleznosci** - aplikacji oraz testow.
-4. **Testy automatyczne** - `pytest -v`; niepowodzenie przerywa caly workflow.
-5. **Budowanie obrazu Docker** - `docker build`.
-6. **Uruchomienie kontenera** - z odpytywaniem `/health` w petli przez 15 sekund,
-   zamiast sztywnego `sleep`.
-7. **Sprawdzenie dostepnosci aplikacji** - `curl` na `/health` oraz na strone glowna,
-   z weryfikacja, ze zawiera identyfikator konta studenta.
-8. **Wynik i sprzatanie** - logi kontenera i jego usuniecie; krok wykonuje sie zawsze
-   (`if: always()`), takze gdy wczesniejszy etap zakonczyl sie bledem.
+W [eksperymencie B4](https://github.com/marcinwojna/secret-santa-nlu/pull/1) zmiana oczekiwanego kodu HTTP z 200 na 201 spowodowała [błąd testu](https://github.com/marcinwojna/secret-santa-nlu/actions/runs/53157176724). Po przywróceniu 200 [cały proces zakończył się sukcesem](https://github.com/marcinwojna/secret-santa-nlu/actions/runs/53157340712). Wtedy zestaw obejmował 12 testów.
 
 ## Zrzut ekranu aplikacji
 
-![Secret Santa NLU - wynik losowania](docs/aplikacja.png)
-
-Ekran po losowaniu dla szesciu uczestnikow z jednym wykluczeniem (Ala - Bartek).
-Nikt nie wylosowal samego siebie, a kazde imie wystepuje dokladnie raz jako
-darczynca i raz jako obdarowany.
+![Wynik losowania dla sześciu osób z wykluczeniem Ala i Bartek](docs/aplikacja.png)
 
 ## Wykorzystanie AI
 
-Zgodnie z wymaganiami cwiczenia projekt powstal z uzyciem generatywnej sztucznej
-inteligencji (Claude). AI przygotowalo kod aplikacji, testy, `Dockerfile`,
-`.dockerignore`, workflow CI oraz niniejsza dokumentacje. Rola studenta obejmowala
-wybor tematu i zakresu aplikacji, weryfikacje wygenerowanego kodu, uruchomienie
-i przetestowanie calosci oraz wprowadzenie wlasnej modyfikacji. Szczegolowe zestawienie
-tego, co powstalo z AI, a co samodzielnie, wraz z przykladami propozycji wymagajacych
-poprawienia, znajduje sie w sprawozdaniu oddawanym na CloudA.
+Student wybrał temat, zaproponował sprawdzanie imion i duplikatów oraz zweryfikował działanie aplikacji. Claude pomógł przygotować pierwotny kod, testy, konfigurację Dockera i CI. ChatGPT pomógł przeprowadzić eksperyment B4, zdiagnozować ograniczenie losowania, poprawić algorytm i uzupełnić testy oraz dokumentację.

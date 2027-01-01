@@ -41,7 +41,7 @@ def sattolo(elementy, rng):
     """Zwraca losowy cykl obejmujacy wszystkie elementy (algorytm Sattolo)."""
     wynik = list(elementy)
     for i in range(len(wynik) - 1, 0, -1):
-        j = rng.randrange(i)
+        j = rng.randrange(i + 1)
         wynik[i], wynik[j] = wynik[j], wynik[i]
     return wynik
 
@@ -61,10 +61,7 @@ def losuj(uczestnicy, wykluczenia=None, rng=None, proby=200):
 
     for _ in range(proby):
         przetasowani = sattolo(osoby, rng)
-        pary = {
-            przetasowani[i]: przetasowani[(i + 1) % len(przetasowani)]
-            for i in range(len(przetasowani))
-        }
+        pary = {osoby[i]: przetasowani[i] for i in range(len(osoby))}
         if not any((d, o) in zakazane for d, o in pary.items()):
             return pary
     raise BladLosowania(

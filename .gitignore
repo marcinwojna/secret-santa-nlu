@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+build/
+dist/
+*.egg-info/
+
+# Srodowiska wirtualne
+.venv/
+venv/
+env/
+
+# Testy i narzedzia
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Edytory
+.vscode/
+.idea/
+*.swp
+
+# System
+.DS_Store
+Thumbs.db
+
+# Lokalne pliki robocze
+*.log
+zrzuty/

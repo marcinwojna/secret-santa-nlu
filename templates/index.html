@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block tresc %}
+{% if blad %}<div class="blad" role="alert"><strong>Blad:</strong> {{ blad }}</div>{% endif %}
+
+<form method="post" action="/losuj">
+  <section>
+    <h2>1. Uczestnicy</h2>
+    <p class="opis">Jedno imie w kazdym wierszu. Minimum 3 osoby, imiona musza byc unikatowe.</p>
+    <textarea name="uczestnicy" rows="8" placeholder="Ala&#10;Bartek&#10;Celina&#10;Darek">{{ uczestnicy_tekst }}</textarea>
+  </section>
+
+  <section>
+    <h2>2. Wykluczenia <span class="opcjonalne">(opcjonalnie)</span></h2>
+    <p class="opis">Pary, ktore nie moga sie wylosowac, np. malzenstwa. Format: <code>Imie1, Imie2</code> w jednym wierszu.</p>
+    <textarea name="wykluczenia" rows="4" placeholder="Ala, Bartek">{{ wykluczenia_tekst }}</textarea>
+  </section>
+
+  <button type="submit">Losuj pary</button>
+</form>
+
+{% if pary %}
+<section class="wynik">
+  <h2>Wynik losowania</h2>
+  <table>
+    <thead><tr><th>Darczynca</th><th></th><th>Obdarowany</th></tr></thead>
+    <tbody>
+      {% for darczynca, obdarowany in pary %}
+      <tr><td>{{ darczynca }}</td><td class="strzalka">&rarr;</td><td>{{ obdarowany }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="opis">Nikt nie wylosowal samego siebie, a kazdy wystepuje dokladnie raz po obu stronach.</p>
+</section>
+{% endif %}
+{% endblock %}
